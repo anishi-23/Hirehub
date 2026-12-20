@@ -342,3 +342,5 @@ Express serves `frontend/dist` for frontend assets and sends unmatched `GET` req
 3. Verify the development workflow with `npm run dev`.
 4. Build the client with `npm run build`.
 5. Open a pull request with setup details and test results.
+#   H i r e h u b  
+ 
