@@ -1,6 +1,10 @@
 import mongoose from "mongoose";
 
 export default async function connectDB() {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
+
   const mongoUri = process.env.MONGO_URI?.trim();
   if (!mongoUri) {
     throw new Error("MONGO_URI is missing. Copy .env.example to .env and set the database URI.");
