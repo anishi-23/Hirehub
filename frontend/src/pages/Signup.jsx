@@ -3,7 +3,7 @@ import { useRouter } from "@/lib/navigation";
 import axios from "axios";
 import { toast } from "sonner";
 import { useHireHubDispatch, useHireHubSelector } from "@/state/HireHubContext";
-import { setLoading } from "@/state/actions";
+import { setLoading, setUser } from "@/state/actions";
 import { Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Label } from "@/components/ui/label";
@@ -46,6 +46,9 @@ const Signup = () => {
     if (!input.fullname || !input.email || !input.phoneNumber || !input.password || !input.role) {
       return toast.error("Please fill all required fields");
     }
+    if (!/^[0-9+\-\s()]{7,15}$/.test(input.phoneNumber)) {
+      return toast.error("Please enter a valid phone number");
+    }
 
     const formData = new FormData();
     formData.append("fullname", input.fullname);
@@ -63,8 +66,9 @@ const Signup = () => {
       });
 
       if (res.data.success) {
+        dispatch(setUser(res.data.user));
         toast.success(res.data.message);
-        router.push("/login");
+        router.push("/");
       }
     } catch (error) {
       console.log(error);

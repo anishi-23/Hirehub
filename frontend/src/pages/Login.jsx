@@ -31,7 +31,9 @@ const Login = () => {
 
     const submitHandler = async (e) => {
         e.preventDefault();
-        // console.log(input)
+        if (!input.email || !input.password || !input.role) {
+            return toast.error("Please enter your email, password, and role");
+        }
         try {
             dispatch(setLoading(true));
             const res = await axios.post("/api/user/login", input, {

@@ -40,19 +40,42 @@ router.post("/user/register", upload.single("file"), asyncRoute(async (req, res)
   if (!fullname || !email || !phoneNumber || !password || !role) {
     return res.status(400).json({ success: false, message: "All required fields must be filled" });
   }
-  if (await User.findOne({ email })) {
+  if (!["student", "recruiter"].includes(role)) {
+    return res.status(400).json({ success: false, message: "Invalid account role." });
+  }
+  const normalizedEmail = String(email).trim().toLowerCase();
+  if (await User.findOne({ email: normalizedEmail })) {
     return res.status(400).json({ success: false, message: "User already exists with this email." });
   }
   const photo = await uploadFile(req.file, "profiles");
-  await User.create({
-    fullname,
-    email,
+  const user = await User.create({
+    fullname: String(fullname).trim(),
+    email: normalizedEmail,
     phoneNumber,
     password: await bcrypt.hash(password, 10),
     role,
     profile: { profilePhoto: photo?.secure_url || "" },
   });
-  res.status(201).json({ success: true, message: "Account created successfully." });
+  const token = jwt.sign({ userId: user._id }, process.env.SECRET_KEY, { expiresIn: "1d" });
+  res.cookie("token", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: 24 * 60 * 60 * 1000,
+    path: "/",
+  });
+  res.status(201).json({
+    success: true,
+    message: "Account created successfully.",
+    user: {
+      _id: user._id,
+      fullname: user.fullname,
+      email: user.email,
+      phoneNumber: user.phoneNumber,
+      role: user.role,
+      profile: user.profile,
+    },
+  });
 }));
 
 router.post("/user/login", asyncRoute(async (req, res) => {
@@ -60,7 +83,10 @@ router.post("/user/login", asyncRoute(async (req, res) => {
   if (!email || !password || !role) {
     return res.status(400).json({ success: false, message: "Something is missing" });
   }
-  const user = await User.findOne({ email });
+  if (!["student", "recruiter"].includes(role)) {
+    return res.status(400).json({ success: false, message: "Invalid account role." });
+  }
+  const user = await User.findOne({ email: String(email).trim().toLowerCase() });
   if (!user || !(await bcrypt.compare(password, user.password))) {
     return res.status(400).json({ success: false, message: "Incorrect email or password." });
   }
@@ -158,7 +184,50 @@ router.get("/job/getalljobs", asyncRoute(async (req, res) => {
       { description: { $regex: keyword, $options: "i" } },
     ],
   }).populate("company").sort({ createdAt: -1 });
-  res.json({ jobs, success: true });
+
+  if (!keyword) {
+    return res.json({ jobs, success: true });
+  }
+
+  try {
+    const fallbackResponse = await fetch("https://www.arbeitnow.com/api/job-board-api");
+    if (!fallbackResponse.ok) {
+      throw new Error(`Fallback job search failed with status ${fallbackResponse.status}`);
+    }
+    const fallbackData = await fallbackResponse.json();
+    const normalizedKeyword = keyword.trim().toLowerCase();
+    const fallbackJobs = (fallbackData.data || [])
+      .filter((job) => {
+        const searchable = [
+          job.title,
+          job.description,
+          job.company_name,
+          job.location,
+        ].filter(Boolean).join(" ").toLowerCase();
+        return searchable.includes(normalizedKeyword);
+      })
+      .slice(0, 20)
+      .map((job) => ({
+        _id: `external-${job.slug}`,
+        title: job.title,
+        description: job.description || "View this external listing for full details.",
+        location: job.location || "Location unavailable",
+        jobType: job.job_types?.join(", ") || "Not specified",
+        position: 1,
+        salary: "View listing",
+        createdAt: job.created_at ? new Date(job.created_at * 1000).toISOString() : new Date().toISOString(),
+        externalUrl: job.url,
+        company: {
+          name: job.company_name || "External employer",
+          logo: job.company_logo || "",
+        },
+      }));
+
+    res.json({ jobs: [...jobs, ...fallbackJobs], success: true });
+  } catch (error) {
+    console.error(error);
+    res.json({ jobs, success: true, externalSearchWarning: "Live job search is temporarily unavailable." });
+  }
 }));
 
 router.get("/job/getadminjobs", requireAuth, asyncRoute(async (req, res) => {

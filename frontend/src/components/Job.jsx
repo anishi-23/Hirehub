@@ -43,7 +43,7 @@ const Job = ({ job }) => {
             {job?.company?.name}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Pakistan
+            {job?.location || "Location unavailable"}
           </p>
         </div>
       </div>
@@ -77,9 +77,15 @@ const Job = ({ job }) => {
       <div className="flex items-center gap-4 mt-5">
         <Button
           variant="outline"
-          onClick={() => router.push(`/description/${job?._id}`)}
+          onClick={() => {
+            if (job?.externalUrl) {
+              window.open(job.externalUrl, "_blank", "noopener,noreferrer");
+            } else {
+              router.push(`/description/${job?._id}`);
+            }
+          }}
         >
-          Details
+          {job?.externalUrl ? "View Job" : "Details"}
         </Button>
 
         <Button variant="default">
