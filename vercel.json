@@ -1,7 +1,6 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "frontend/dist",
-  "framework": "vite",
   "functions": {
     "api/index.js": {
       "includeFiles": "backend/**"
@@ -13,7 +12,7 @@
       "destination": "/api"
     },
     {
-      "source": "/((?!api(?:/|$)).*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
