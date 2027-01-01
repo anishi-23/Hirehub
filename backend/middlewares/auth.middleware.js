@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 
-export default function requireAuth(req, res, next) {
-  const token = req.cookies.token;
+export function requireAuth(req, res, next) {
+  const token = req.cookies?.token;
   if (!token) {
     return res.status(401).json({ success: false, message: "User not authenticated" });
   }
@@ -9,8 +9,10 @@ export default function requireAuth(req, res, next) {
   try {
     const { userId } = jwt.verify(token, process.env.SECRET_KEY);
     req.userId = userId;
-    next();
+    return next();
   } catch {
     return res.status(401).json({ success: false, message: "User not authenticated" });
   }
 }
+
+export default requireAuth;

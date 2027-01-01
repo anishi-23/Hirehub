@@ -1,36 +1,33 @@
-import React, { useEffect } from 'react'
-import CategoryCarousel from "@/components/CategoryCarousel";
+import { useEffect } from "react";
 import HeroSection from "@/components/HeroSection";
 import LatestJobs from "@/components/LatestJobs";
+import HiringEmployers from "@/components/HiringEmployers";
+import FeatureShowcase from "@/components/FeatureShowcase";
 import Footer from "@/components/shared/Footer";
 import Navbar from "@/components/shared/Navbar";
 import useGetAllJobs from "@/hooks/useGetAllJobs";
 import { useHireHubSelector } from "@/state/HireHubContext";
-import { useRouter } from "@/lib/navigation"
+import { useRouter } from "@/lib/navigation";
 
 export default function Home() {
-
-
   const router = useRouter();
-  const { user } = useHireHubSelector(store => store.auth);
+  const { user } = useHireHubSelector((store) => store.auth);
 
-  // ✅ ALWAYS call the hook
   useGetAllJobs();
 
-
   useEffect(() => {
-    if (user?.role === 'recruiter') {
+    if (user?.role === "recruiter") {
       router.push("/admin/companies");
     }
-  }, []);
-
+  }, [user?.role, router]);
 
   return (
-    <div>
-      <Navbar />
+    <div className="min-h-screen bg-[#0e1116] text-white">
+      <Navbar transparentOnTop />
       <HeroSection />
-      <CategoryCarousel />
       <LatestJobs />
+      <HiringEmployers />
+      <FeatureShowcase />
       <Footer />
     </div>
   );

@@ -3,18 +3,15 @@ import { createContext, useContext, useEffect, useState } from "react";
 const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => localStorage.getItem("hirehub-theme") || "system");
-  const resolvedTheme = theme === "system"
-    ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-    : theme;
+  const [theme, setTheme] = useState("dark");
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
+    document.documentElement.classList.add("dark");
     localStorage.setItem("hirehub-theme", theme);
-  }, [resolvedTheme, theme]);
+  }, [theme]);
 
   return (
-    <ThemeContext.Provider value={{ theme: resolvedTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme: "dark", setTheme }}>
       {children}
     </ThemeContext.Provider>
   );

@@ -1,27 +1,45 @@
-import { setAllJobs } from '@/state/actions'
-import axios from 'axios'
-import { useEffect } from 'react'
+import { setAllJobs, setJobsLoading } from "@/state/actions";
+import axios from "axios";
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { useHireHubDispatch, useHireHubSelector } from "@/state/HireHubContext";
 
 const useGetAllJobs = () => {
+  const dispatch = useHireHubDispatch();
+  const { searchedQuery } = useHireHubSelector((store) => store.job);
+  const warnedRef = useRef(false);
 
-    const dispatch = useHireHubDispatch();
-    const {searchedQuery} = useHireHubSelector(store=>store.job);
+  useEffect(() => {
+    const controller = new AbortController();
 
-    useEffect(() => {
-        const fetchAllJobs = async () => {
-            try {
-                const res = await axios.get(`/api/job/getalljobs?keyword=${searchedQuery}`,{withCredentials:true});
-                if (res.data.success) {
-                    dispatch(setAllJobs(res.data.jobs));
-                }
-            } catch (error) {
-                console.log(error);
-            }
+    const fetchAllJobs = async () => {
+      try {
+        dispatch(setJobsLoading(true));
+        const res = await axios.get("/api/job/getalljobs", {
+          params: searchedQuery ? { keyword: searchedQuery } : {},
+          withCredentials: true,
+          signal: controller.signal,
+        });
+        if (res.data?.success) {
+          dispatch(setAllJobs(res.data.jobs || []));
+          if (res.data.externalSearchWarning && !warnedRef.current) {
+            warnedRef.current = true;
+            toast.warning(res.data.externalSearchWarning);
+          }
         }
-        fetchAllJobs();
-    }, [dispatch, searchedQuery])
+      } catch (error) {
+        if (axios.isCancel(error) || error.name === "CanceledError") return;
+        console.error("Failed to fetch jobs:", error);
+      } finally {
+        if (!controller.signal.aborted) {
+          dispatch(setJobsLoading(false));
+        }
+      }
+    };
 
-}
+    fetchAllJobs();
+    return () => controller.abort();
+  }, [dispatch, searchedQuery]);
+};
 
-export default useGetAllJobs
+export default useGetAllJobs;

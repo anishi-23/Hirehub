@@ -1,105 +1,76 @@
 import { useState } from "react";
-import { ArrowUpRight, BriefcaseBusiness, Search, Sparkles } from "lucide-react";
-import { useHireHubDispatch, useHireHubSelector } from "@/state/HireHubContext";
+import { ArrowUp, Search } from "lucide-react";
+import { useHireHubDispatch } from "@/state/HireHubContext";
 import { setSearchedQuery } from "@/state/actions";
 import { useRouter } from "@/lib/navigation";
-import { Button } from "./ui/button";
+
+const quickChips = ["Frontend", "Full-time", "Remote", "Internship"];
 
 export default function HeroSection() {
   const [query, setQuery] = useState("");
   const dispatch = useHireHubDispatch();
   const router = useRouter();
-  const { allJobs } = useHireHubSelector((store) => store.job);
-  const featuredJob = allJobs[0];
 
-  const searchJobHandler = (event) => {
-    event.preventDefault();
-    dispatch(setSearchedQuery(query.trim()));
+  const runSearch = (value) => {
+    dispatch(setSearchedQuery(value.trim()));
     router.push("/browse");
   };
 
+  const searchJobHandler = (event) => {
+    event.preventDefault();
+    runSearch(query);
+  };
+
   return (
-    <section className="relative isolate overflow-hidden">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-36 -top-32 -z-10 size-[34rem] rounded-full bg-primary/10 blur-3xl" />
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 py-16 md:py-24 lg:grid-cols-[1.15fr_0.85fr]">
-        <div>
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-4 py-2 text-sm font-medium text-primary">
-            <Sparkles className="size-4" />
-            Make room for what comes next
-          </div>
-          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
-            Work that fits{" "}
-            <span className="font-serif font-medium italic text-primary">your next chapter.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">
-            Find thoughtful opportunities, meet teams doing meaningful work, and take your next step with confidence.
-          </p>
+    <section className="hirehub-hero-mesh relative flex min-h-[92vh] w-full flex-col items-center justify-center overflow-hidden px-5 pt-28 pb-24">
+      <div aria-hidden="true" className="hirehub-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-44" />
 
-          <form
-            onSubmit={searchJobHandler}
-            className="mt-9 flex max-w-2xl items-center gap-3 rounded-2xl border border-border bg-card p-2 shadow-lg shadow-primary/5"
+      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center text-center">
+        <h1 className="hirehub-display text-6xl font-extrabold uppercase leading-[0.9] text-white sm:text-7xl md:text-8xl lg:text-[7.2rem]">
+          Let&apos;s find
+          <br />
+          your next job
+        </h1>
+
+        <p className="mt-6 max-w-xl text-base font-medium text-white/85 sm:text-lg">
+          Companies ready to hire. Live roles across every level and location.
+        </p>
+
+        {/* Big white pill search bar */}
+        <form
+          onSubmit={searchJobHandler}
+          className="mt-10 flex w-full max-w-[780px] items-center gap-3 rounded-2xl bg-white p-2.5 pl-5 shadow-[0_24px_60px_rgba(0,0,0,0.38)]"
+        >
+          <Search className="size-6 shrink-0 text-neutral-700" strokeWidth={2} />
+          <input
+            type="search"
+            aria-label="Search jobs"
+            placeholder="Entry-level frontend roles using React"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="min-w-0 flex-1 bg-transparent py-3 text-base text-neutral-900 outline-none placeholder:text-neutral-500 sm:text-lg"
+          />
+          <button
+            type="submit"
+            aria-label="Search jobs"
+            className="grid size-12 shrink-0 place-items-center rounded-xl bg-neutral-200/90 text-neutral-600 transition hover:bg-[#d8ff5c] hover:text-[#0e1116]"
           >
-            <Search className="ml-3 size-5 shrink-0 text-muted-foreground" />
-            <input
-              type="search"
-              aria-label="Search jobs"
-              placeholder="Role, skill, or keyword"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              className="min-w-0 flex-1 bg-transparent px-1 py-3 text-sm outline-none placeholder:text-muted-foreground"
-            />
-            <Button type="submit" className="h-12 rounded-xl px-5">
-              Explore roles <ArrowUpRight className="ml-2 size-4" />
-            </Button>
-          </form>
-          <p className="mt-4 text-sm text-muted-foreground">
-            Start with a title, a skill, or the kind of work you want to do.
-          </p>
-        </div>
+            <ArrowUp className="size-5" strokeWidth={2.2} />
+          </button>
+        </form>
 
-        <div className="relative mx-auto w-full max-w-md">
-          <div aria-hidden="true" className="absolute -left-7 top-10 size-24 rounded-[2rem] bg-accent/70 rotate-12" />
-          <div aria-hidden="true" className="absolute -bottom-6 -right-6 size-32 rounded-full border-[18px] border-primary/10" />
-          <div className="relative rounded-[2rem] border border-border bg-card p-7 shadow-2xl shadow-primary/10 sm:p-9">
-            <div className="flex items-start justify-between">
-              <div className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
-                <BriefcaseBusiness className="size-6" />
-              </div>
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-                A fresh start
-              </span>
-            </div>
-            {featuredJob ? (
-              <>
-                <p className="mt-10 text-sm text-muted-foreground">A role to explore</p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight">{featuredJob.title}</h2>
-                <p className="mt-2 text-muted-foreground">{featuredJob.company?.name}</p>
-                <div className="mt-7 flex flex-wrap gap-2">
-                  {[featuredJob.location, featuredJob.jobType].filter(Boolean).map((detail) => (
-                    <span key={detail} className="rounded-full border border-border px-3 py-1.5 text-sm">
-                      {detail}
-                    </span>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="mt-10 text-sm text-muted-foreground">Your search starts here</p>
-                <h2 className="mt-2 text-2xl font-semibold tracking-tight">A better fit is out there.</h2>
-                <p className="mt-3 leading-7 text-muted-foreground">
-                  Explore roles by the work you enjoy, the skills you bring, and where you want to grow.
-                </p>
-              </>
-            )}
-            <div className="mt-9 flex items-center gap-3 border-t border-border pt-5">
-              <div className="flex -space-x-2" aria-hidden="true">
-                <span className="size-8 rounded-full border-2 border-card bg-primary/20" />
-                <span className="size-8 rounded-full border-2 border-card bg-accent" />
-                <span className="size-8 rounded-full border-2 border-card bg-secondary" />
-              </div>
-              <p className="text-sm text-muted-foreground">A little clarity can change everything.</p>
-            </div>
-          </div>
+        {/* Subtle translucent quick filter chips */}
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+          {quickChips.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              onClick={() => runSearch(chip)}
+              className="rounded-lg border border-white/25 bg-white/5 px-4 py-2 text-xs font-medium text-white/90 backdrop-blur-sm transition hover:border-[#d8ff5c]/70 hover:bg-[#d8ff5c]/15 hover:text-white sm:text-sm"
+            >
+              {chip}
+            </button>
+          ))}
         </div>
       </div>
     </section>

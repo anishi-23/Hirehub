@@ -1,26 +1,34 @@
 import { setAllAppliedJobs } from "@/state/actions";
-import axios from "axios"
-import { useEffect } from "react"
-import { useHireHubDispatch } from "@/state/HireHubContext";
+import axios from "axios";
+import { useEffect } from "react";
+import { useHireHubDispatch, useHireHubSelector } from "@/state/HireHubContext";
 
 const useGetAppliedJobs = () => {
-    const dispatch = useHireHubDispatch();
+  const dispatch = useHireHubDispatch();
+  const { user } = useHireHubSelector((store) => store.auth);
 
-    useEffect(() => {
-        const fetchAppliedJobs = async () => {
-            try {
-                const res = await axios.get("/api/application/getappliedjobs", { withCredentials: true });
-                // console.log(res.data);
-                // console.log(res.data.applications);
+  useEffect(() => {
+    if (!user || user.role !== "student") return;
+    const controller = new AbortController();
 
-                if (res.data.success) {
-                    dispatch(setAllAppliedJobs(res.data.applications));
-                }
-            } catch (error) {
-                console.log(error);
-            }
+    const fetchAppliedJobs = async () => {
+      try {
+        const res = await axios.get("/api/application/getappliedjobs", {
+          withCredentials: true,
+          signal: controller.signal,
+        });
+        if (res.data?.success) {
+          dispatch(setAllAppliedJobs(res.data.applications || []));
         }
-        fetchAppliedJobs();
-    }, [])
+      } catch (error) {
+        if (axios.isCancel(error) || error.name === "CanceledError") return;
+        console.error("Failed to fetch applied jobs:", error);
+      }
+    };
+
+    fetchAppliedJobs();
+    return () => controller.abort();
+  }, [dispatch, user?._id, user?.role]);
 };
+
 export default useGetAppliedJobs;

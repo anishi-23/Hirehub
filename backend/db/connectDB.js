@@ -36,4 +36,5 @@ export default async function connectDB() {
   }
 
   console.log("MongoDB connected successfully");
+  return mongoose.connection;
 }

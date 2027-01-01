@@ -1,50 +1,47 @@
-import React, { useEffect, useState } from 'react'
-import Navbar from '@/components/shared/Navbar'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { useRouter } from "@/lib/navigation"
-import { useHireHubSelector } from "@/state/HireHubContext";
-import { useHireHubDispatch } from "@/state/HireHubContext";
-import AdminJobsTable from '@/components/admin/AdminJobsTable'
-
-import useGetAllAdminJobs from '@/hooks/useGetAllAdminJobs'
-import { setSearchJobByText } from '@/state/actions'
+import { useEffect, useState } from "react";
+import Navbar from "@/components/shared/Navbar";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "@/lib/navigation";
+import { useHireHubDispatch, useHireHubSelector } from "@/state/HireHubContext";
+import AdminJobsTable from "@/components/admin/AdminJobsTable";
+import useGetAllAdminJobs from "@/hooks/useGetAllAdminJobs";
+import { setSearchJobByText } from "@/state/actions";
 
 const AdminJobs = () => {
   useGetAllAdminJobs();
   const [input, setInput] = useState("");
   const router = useRouter();
-  const { user } = useHireHubSelector(store => store.auth);
+  const dispatch = useHireHubDispatch();
+  const { user, initialized } = useHireHubSelector((store) => store.auth);
 
   useEffect(() => {
-    if (user?.role === 'student') {
-      router.push("/");
+    if (initialized && (!user || user?.role !== "recruiter")) {
+      router.push(user ? "/" : "/login");
     }
-  }, []);
-
-
-
-  const dispatch = useHireHubDispatch();
+  }, [initialized, user, router]);
 
   useEffect(() => {
     dispatch(setSearchJobByText(input));
-  }, [input]);
+  }, [input, dispatch]);
+
   return (
-    <div>
+    <div className="min-h-screen bg-background">
       <Navbar />
-      <div className='max-w-6xl mx-auto my-10'>
-        <div className='flex items-center justify-between my-5'>
+      <div className="mx-auto my-10 max-w-6xl px-5">
+        <div className="my-5 flex items-center justify-between gap-4">
           <Input
-            className="w-fit"
+            className="w-full max-w-xs"
             placeholder="Filter by name, role"
+            value={input}
             onChange={(e) => setInput(e.target.value)}
           />
-          <Button onClick={() => router.push("/admin/jobs/create")}>New Jobs</Button>
+          <Button onClick={() => router.push("/admin/jobs/create")}>New Job</Button>
         </div>
         <AdminJobsTable />
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default AdminJobs
+export default AdminJobs;

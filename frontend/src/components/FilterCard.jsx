@@ -1,61 +1,48 @@
-import React, { useEffect, useState } from "react";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Label } from "./ui/label";
-import { useHireHubDispatch } from "@/state/HireHubContext";
-import { setSearchedQuery } from "@/state/actions";
+import { Button } from "./ui/button";
 
 const filterData = [
   {
-    filterType: "Location",
-    array: [
-      "Islamabad",
-      "Lahore",
-      "Faisalabad",
-      "Multan",
-      "Rawalpindi",
-      "Gujrawala",
-      "Sialkot",
-      "Sahiwal",
-    ],
+    filterType: "Work Mode & Location",
+    array: ["Remote", "Berlin", "Munich", "London", "Islamabad", "Lahore", "Bengaluru"],
   },
   {
-    filterType: "Industry",
-    array: ["Frontend Developer", "Backend Developer", "FullStack Developer"],
+    filterType: "Role",
+    array: ["Frontend", "Backend", "Full Stack", "Data", "Design", "DevOps"],
   },
   {
-    filterType: "Salary",
-    array: ["0-40k", "42-1lakh", "1lakh to 5lakh"],
+    filterType: "Salary (HireHub listings)",
+    array: ["0-5 LPA", "5-15 LPA", "15+ LPA"],
   },
 ];
 
-const FilterCard = () => {
-  const [selectedValue, setSelectedValue] = useState("");
-  const dispatch = useHireHubDispatch();
-
-  const changeHandler = (value) => {
-    setSelectedValue(value);
-  };
-
-  useEffect(() => {
-    dispatch(setSearchedQuery(selectedValue));
-  }, [selectedValue]);
-
+const FilterCard = ({ selectedValue, onChange, onClear }) => {
   return (
-    <div className="w-full bg-card p-4 rounded-md border border-border text-card-foreground">
-      <h1 className="font-bold text-lg">Filter Jobs</h1>
+    <div className="w-full rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm">
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-bold">Filter Jobs</h1>
+        {selectedValue && (
+          <Button variant="ghost" size="sm" onClick={onClear} className="h-7 px-2 text-xs">
+            Clear
+          </Button>
+        )}
+      </div>
       <hr className="my-3 border-border" />
 
-      <RadioGroup value={selectedValue} onValueChange={changeHandler}>
+      <RadioGroup value={selectedValue} onValueChange={onChange}>
         {filterData.map((data, index) => (
-          <div key={index} className="mb-4">
-            <h2 className="font-bold text-base">{data.filterType}</h2>
+          <div key={data.filterType} className="mb-4 last:mb-0">
+            <h2 className="text-sm font-semibold">{data.filterType}</h2>
             <div className="mt-2 space-y-2">
               {data.array.map((item, idx) => {
-                const itemId = `id${index}-${idx}`;
+                const itemId = `filter-${index}-${idx}`;
                 return (
                   <div className="flex items-center space-x-2" key={itemId}>
                     <RadioGroupItem value={item} id={itemId} />
-                    <Label htmlFor={itemId}>{item}</Label>
+                    <Label htmlFor={itemId} className="cursor-pointer font-normal">
+                      {item}
+                    </Label>
                   </div>
                 );
               })}
